@@ -99,7 +99,8 @@
             "先写测试（TDD）或先写接口契约",
             "单一职责原则",
             "模块自包含，依赖明确",
-            "公共逻辑抽取为 utility/helper"
+            "公共逻辑抽取为 utility/helper",
+            "开发验证阶段输出函数调用日志，便于跟踪测试（见 quality_standards.function_tracing）"
           ]
         },
         {
@@ -290,6 +291,28 @@
       "rule": "所有错误路径必须处理",
       "pattern": "Result/Option 或 try-catch，禁止静默吞错",
       "logging": "ERROR/WARN/INFO 分级"
+    },
+    "function_tracing": {
+      "rule": "开发与验证阶段，尽可能输出所有函数调用日志以备跟踪测试",
+      "purpose": [
+        "跟踪测试执行路径，验证实际调用链与设计一致",
+        "快速定位故障点，还原调用序列",
+        "量化函数耗时，发现性能瓶颈"
+      ],
+      "scope": "开发阶段与验证阶段启用；生产环境默认关闭，通过配置开关控制",
+      "levels": {
+        "trace": "函数入口/出口、参数、返回值",
+        "debug": "关键分支、状态变化、中间结果"
+      },
+      "requirements": [
+        "每个函数入口记录：函数名、调用者、关键参数摘要",
+        "每个函数出口记录：返回值摘要或异常信息",
+        "记录函数耗时，超过阈值（如 >100ms）单独标记",
+        "日志统一 JSON 结构化，携带调用链标识（task_id/request_id）",
+        "敏感数据脱敏：密码、token、密钥、个人数据一律不落日志"
+      ],
+      "balance": "性能敏感路径（热循环、高频调用）使用采样或摘要日志，避免日志本身成为瓶颈",
+      "implementation_note": "由子 agent 按此规范实现；主会话不参与具体编码，仅在下发任务时把本条写入子 agent prompt"
     },
     "dependencies": {
       "minimize": true,
